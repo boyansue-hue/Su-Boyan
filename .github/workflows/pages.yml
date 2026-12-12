@@ -1,0 +1,47 @@
+name: Publish academic homepage
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: academic-homepage
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Sync public ORCID works
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          if ! node sync-orcid.cjs; then
+            echo "::warning::Could not refresh ORCID. Keeping the last available snapshot."
+            if [ "$TRIGGER" = "schedule" ]; then exit 1; fi
+          fi
+      - name: Stage public files
+        run: |
+          mkdir public
+          cp index.html styles.css works.js cv-works.js orcid-works.js page.js boyan-su.jpg icon.svg public/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
