@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#faf8f4">
   <title>蘇柏諺 Boyan Su | 學術主頁</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261212p">
   <script defer src="works.js"></script>
-  <script defer src="cv-works.js"></script>
+  <script defer src="cv-works.js?v=20261212p"></script>
   <script defer src="orcid-works.js"></script>
-  <script defer src="page.js"></script>
+  <script defer src="page.js?v=20261212p"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
@@ -83,36 +83,12 @@
           <p class="sync" id="sync"></p>
         </div>
         <div class="publication-content">
-          <div class="views" role="group" aria-label="論文範圍" data-en-label="Publication views">
-            <button type="button" data-view="all" aria-pressed="true"><span data-en="All">全部</span> <span class="view-count"></span></button>
-            <button type="button" data-view="scie" aria-pressed="false"><span data-en="SCIE journals">SCIE 期刊</span> <span class="view-count"></span></button>
-            <button type="button" data-view="featured" aria-pressed="false"><span data-en="Selected papers">代表論文</span> <span class="view-count"></span></button>
-          </div>
-          <div class="filters">
+          <div class="publication-tools">
             <label class="sr-only" for="search" data-en="Search publications">搜尋論文</label>
-            <input id="search" type="search" placeholder="搜尋題名、期刊、作者或 DOI" data-en-placeholder="Title, journal, author, or DOI" autocomplete="off">
-            <label class="sr-only" for="kind" data-en="Article type">文章類型</label>
-            <select id="kind">
-              <option value="" data-en="All types">全部類型</option>
-              <option value="research" data-en="Original research">原著</option>
-              <option value="case" data-en="Case reports">病例報告</option>
-              <option value="correspondence" data-en="Letters &amp; replies">讀者來函與回覆</option>
-            </select>
-            <label class="sr-only" for="role" data-en="Author role">作者身分</label>
-            <select id="role">
-              <option value="" data-en="All roles">全部署名</option>
-              <option value="first" data-en="First / co-first">第一／共同第一</option>
-              <option value="corresponding" data-en="Corresponding / co-corresponding">通訊／共同通訊</option>
-            </select>
-            <label class="sr-only" for="year" data-en="Year">發表年份</label>
-            <select id="year"></select>
-          </div>
-          <div class="filter-info">
+            <input id="search" type="search" placeholder="搜尋題名、期刊、作者、年份或 DOI" data-en-placeholder="Title, journal, author, year, or DOI" autocomplete="off">
             <p id="result-count" class="result-count" aria-live="polite"></p>
-            <button id="clear" class="clear" type="button" hidden data-en="Reset filters">清除篩選</button>
           </div>
           <ol id="works" class="works"></ol>
-          <button id="more" class="button more" type="button" hidden></button>
           <p class="index-note"><span data-en="Journal coverage based on">期刊收錄依據</span> <a href="https://uefiscdi.gov.ro/resource-832709-JCR-2025.iunie-2026.site.pdf" data-en="2025 JCR (June 2026)">2025 年 JCR（2026 年 6 月版）</a></p>
           <noscript><a href="https://orcid.org/0000-0002-9788-0440">在 ORCID 查看成果 / View publications on ORCID</a></noscript>
         </div>

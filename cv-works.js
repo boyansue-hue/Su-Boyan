@@ -1,14 +1,17 @@
 // Journal editions checked against the June 2026 release of the 2025 JCR.
-// ORCID journal-article includes both original articles and correspondence.
+// 2025 Journal Impact Factors (June 2026 release) are used only to order correspondence.
+// https://www.niic.nsc.ru/phocadownload/publications/2025/JCR_JournalImpactFactor_2026.pdf
 globalThis.BOYAN_CURATED = {
   "details": {
     "10.1007/s40279-026-02596-0": {
+      "jif2025": 11.0,
       "authors": "Yan J, Wang X, Wu H, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1177/20552076261508589": {
+      "jif2025": 3.9,
       "authors": "Yan J, Zhao W, Lai W, Su B",
       "kind": "correspondence",
       "journal": "Digital Health",
@@ -17,22 +20,14 @@ globalThis.BOYAN_CURATED = {
     "10.1186/s13000-026-01811-w": {
       "authors": "Su B, Yang P, Ying Y, Li L, Meng Z, Tan L, Zheng K, Wang G, Xue P",
       "role": "coFirst",
-      "featured": 1,
-      "description": {
-        "zh": "以九例脊膜瘤的新鮮標本，比較無標記動態細胞影像與 H&E 染色切片的組織特徵。",
-        "en": "Compared label-free dynamic cell images of fresh samples from nine spinal meningiomas with conventional H&E histology."
-      },
+      "priority": 1,
       "kind": "research",
       "edition": "SCIE"
     },
     "10.1227/neu.0000000000003527": {
       "authors": "Gao C, Su B, Luan G, Lei D, Lu Y, Zhang H, Wang G, Jing L",
       "role": "coFirst",
-      "featured": 2,
-      "description": {
-        "zh": "分析脊髓瀰漫性中線膠質瘤的分子特徵與臨床預後因素。",
-        "en": "Examined clinical prognostic factors and molecular characteristics in spinal cord diffuse midline gliomas."
-      },
+      "priority": 2,
       "kind": "research",
       "edition": "SCIE"
     },
@@ -55,58 +50,68 @@ globalThis.BOYAN_CURATED = {
       "edition": "SCIE"
     },
     "10.1002/lary.71086": {
+      "jif2025": 2.0,
       "authors": "Yan J, Wu H, Tao P, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1177/17562864261508299": {
+      "jif2025": 4.0,
       "authors": "Yan J, Ding H, Tao P, Yang P, Su B",
       "role": "coCorresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1016/j.clinph.2026.2112465": {
+      "jif2025": 3.4,
       "authors": "Yan J, Han Y, Yan P, Yin H, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.2147/jpr.s651478": {
+      "jif2025": 3.1,
       "authors": "Yan J, Yang P, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1016/j.apmr.2026.09.010": {
+      "jif2025": 4.0,
       "authors": "Yan J, Lai W, Zhao W, Wang X, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1177/21925682261487184": {
+      "jif2025": 3.1,
       "authors": "Yan J, Liu Y, Yang K, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1227/neu.0000000000003806": {
+      "jif2025": 3.8,
       "authors": "Gao C, Su B, Luan G, Lei D, Lu Y, Zhang H, Wang G, Jing L",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.1007/s10439-023-03241-x": {
+      "jif2025": 5.2,
       "authors": "Liu G, Ma X, Zhang Y, Su B, Liu P",
       "kind": "correspondence",
       "edition": "SCIE"
     },
     "10.2196/107851": {
+      "jif2025": 3.1,
       "authors": "Yan J, Yang K, Wang X, Su B",
       "role": "corresponding",
       "kind": "correspondence",
       "edition": "ESCI"
     },
     "10.1016/j.bas.2026.107449": {
+      "jif2025": 2.7,
       "authors": "Yan J, Liu Y, Yang K, Su B",
       "role": "corresponding",
       "kind": "correspondence",

@@ -5,37 +5,36 @@
   const curated = globalThis.BOYAN_CURATED;
   const snapshot = globalThis.BOYAN_SNAPSHOT;
   const search = document.querySelector("#search");
-  const year = document.querySelector("#year");
-  const kind = document.querySelector("#kind");
-  const role = document.querySelector("#role");
-  const views = document.querySelectorAll("[data-view]");
   const works = document.querySelector("#works");
-  const more = document.querySelector("#more");
-  const clear = document.querySelector("#clear");
+  const result = document.querySelector("#result-count");
   const sync = document.querySelector("#sync");
   const switcher = document.querySelector("#language");
-  const pageSize = 8;
-  let visible = pageSize;
   let language = "zh";
-  let currentView = "all";
   let lastSync = snapshot?.checkedAt || "";
   let publications = combine(snapshot?.works || [], curated);
 
   const roles = {
-    coFirst: { zh: "共同第一作者", en: "Co-first author", group: "first" },
-    corresponding: { zh: "通訊作者", en: "Corresponding author", group: "corresponding" },
-    coCorresponding: { zh: "共同通訊作者", en: "Co-corresponding author", group: "corresponding" },
+    coFirst: { zh: "共同第一作者", en: "Co-first author" },
+    corresponding: { zh: "通訊作者", en: "Corresponding author" },
+    coCorresponding: { zh: "共同通訊作者", en: "Co-corresponding author" },
   };
-  const labels = {
-    research: { zh: "原著", en: "Original research" },
-    case: { zh: "病例報告", en: "Case report" },
-    correspondence: { zh: "來函與回覆", en: "Correspondence" },
-  };
-  const viewFilters = {
-    all: () => true,
-    scie: (item) => item.edition === "SCIE",
-    featured: (item) => Boolean(item.featured),
-  };
+  // Keep original studies first, followed by the case report and correspondence.
+  // Unreviewed ORCID items stay in the list without a guessed article type or JIF.
+  const order = { research: 0, case: 1, correspondence: 2 };
+
+  function compareWorks(a, b) {
+    const group = (order[a.kind] ?? 3) - (order[b.kind] ?? 3);
+    if (group) return group;
+    if (a.kind === "research") {
+      const priority = (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER);
+      if (priority) return priority;
+    }
+    if (a.kind === "correspondence") {
+      const byImpact = (b.jif2025 ?? -1) - (a.jif2025 ?? -1);
+      if (byImpact) return byImpact;
+    }
+    return b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
+  }
 
   function element(kind, value, className) {
     const node = document.createElement(kind);
@@ -54,80 +53,52 @@
   }
 
   function publication(item) {
-    const node = element("li", "", item.featured ? "selected-paper" : "");
+    const node = element("li");
     const meta = element("div", "", "pub-meta");
-    if (item.year) meta.append(element("span", item.year, "pub-year"));
     if (item.journal) meta.append(element("span", item.journal, "journal"));
+    if (item.year) meta.append(element("span", item.year, "pub-year"));
     if (item.edition) meta.append(element("span", item.edition, "edition"));
-    const body = element("div", "", "pub-body");
+    if (item.doi) {
+      const doiLink = element("a", "DOI ↗", "doi");
+      doiLink.href = item.link;
+      doiLink.setAttribute("aria-label", "DOI " + item.doi);
+      meta.append(doiLink);
+    }
     const title = element("h3", "", "pub-title");
     const link = element("a", item.title);
     link.href = item.link;
     if (item.kind) link.lang = "en";
     title.append(link);
-    body.append(meta, title);
-    if (item.authors) body.append(authorsText(item.authors));
-
-    const notes = element("div", "", "pub-notes");
-    if (item.featured) notes.append(element("span", language === "en" ? "Selected" : "代表作", "selected-label"));
-    if (item.kind) notes.append(element("span", labels[item.kind][language]));
-    if (item.role) notes.append(element("span", roles[item.role][language], "pub-role"));
-    if (item.online) notes.append(element("span", language === "en" ? "Online first" : "線上先行發表"));
-    if (item.doi) {
-      const doiLink = element("a", "DOI ↗", "doi");
-      doiLink.href = item.link;
-      doiLink.setAttribute("aria-label", "DOI " + item.doi);
-      notes.append(doiLink);
+    node.append(meta, title);
+    if (item.authors) {
+      const authors = authorsText(item.authors);
+      if (roles[item.role]) {
+        authors.append(element("span", roles[item.role][language], "pub-role"));
+      }
+      node.append(authors);
     }
-    if (notes.childElementCount) body.append(notes);
-    if (item.description) body.append(element("p", item.description[language], "featured-description"));
-    node.append(body);
     return node;
   }
 
   function showWorks() {
     const term = search.value.trim().toLowerCase();
-    const filtered = publications.filter((item) => {
-      if (!viewFilters[currentView](item)) return false;
-      if (year.value && item.year !== year.value) return false;
-      if (kind.value && item.kind !== kind.value) return false;
-      if (role.value && roles[item.role]?.group !== role.value) return false;
-      return !term || [item.title, item.journal, item.doi, item.authors]
-        .join(" ").toLowerCase().includes(term);
-    });
-    // Preserve reverse chronological order after the two selected studies.
-    filtered.sort((a, b) => (a.featured ?? Number.MAX_SAFE_INTEGER) - (b.featured ?? Number.MAX_SAFE_INTEGER));
-    works.replaceChildren(...filtered.slice(0, visible).map(publication));
+    const filtered = publications.filter((item) =>
+      !term || [item.title, item.journal, item.doi, item.authors, item.year]
+        .join(" ").toLowerCase().includes(term)
+    );
+    works.replaceChildren(...filtered.map(publication));
     const total = filtered.length;
-    const result = document.querySelector("#result-count");
     if (!total) {
-      result.textContent = language === "en" ? "No matching publications." : "沒有符合條件的論文。";
+      result.textContent = language === "en" ? "No matches" : "查無結果";
     } else {
-      const counts = Object.entries(labels).map(([key, label]) => {
-        const count = filtered.filter((item) => item.kind === key).length;
-        if (!count) return "";
-        return label[language] + " " + count;
-      });
-      const summary = language === "en" ? total + (total === 1 ? " item" : " items") : "共 " + total + " 篇";
-      result.textContent = [summary, ...counts.filter(Boolean)].join("　·　");
+      result.textContent = language === "en"
+        ? total + (total === 1 ? " publication" : " publications")
+        : "共 " + total + " 篇";
     }
-    more.hidden = total <= visible;
-    const next = Math.min(pageSize, total - visible);
-    more.textContent = language === "en" ? "Show " + next + " more" : "再顯示 " + next + " 篇";
-    clear.hidden = !term && !year.value && !kind.value && !role.value;
   }
 
   function render() {
-    const selectedYear = year.value;
-    const years = [...new Set(publications.map((item) => item.year).filter(Boolean))].sort().reverse();
-    year.replaceChildren(new Option(language === "en" ? "All years" : "全部年份", ""));
-    for (const value of years) year.add(new Option(value, value));
-    if (years.includes(selectedYear)) year.value = selectedYear;
-    for (const button of views) {
-      const section = button.dataset.view;
-      button.setAttribute("aria-pressed", String(currentView === section));
-      button.querySelector(".view-count").textContent = publications.filter(viewFilters[section]).length;
-    }
+    publications.sort(compareWorks);
     if (lastSync) {
       const date = new Intl.DateTimeFormat(language === "en" ? "en" : "zh-TW", {
         timeZone: "Asia/Shanghai", dateStyle: "medium",
@@ -162,38 +133,7 @@
     render();
   }
 
-  function resetPage() {
-    visible = pageSize;
-    showWorks();
-  }
-
-  function clearFilters() {
-    search.value = "";
-    year.value = "";
-    kind.value = "";
-    role.value = "";
-    visible = pageSize;
-    render();
-  }
-
-  for (const button of views) {
-    button.addEventListener("click", () => {
-      currentView = button.dataset.view;
-      clearFilters();
-    });
-  }
-  search.addEventListener("input", resetPage);
-  for (const field of [year, role, kind]) field.addEventListener("change", resetPage);
-  clear.addEventListener("click", () => {
-    clearFilters();
-    search.focus();
-  });
-  more.addEventListener("click", () => {
-    const priorCount = visible;
-    visible += pageSize;
-    showWorks();
-    works.children[priorCount]?.querySelector("a")?.focus({ preventScroll: true });
-  });
+  search.addEventListener("input", showWorks);
   switcher.addEventListener("click", () => {
     setLanguage(language === "zh" ? "en" : "zh");
     try { localStorage.setItem("boyan-site-language", language); } catch { /* Storage can be off. */ }
